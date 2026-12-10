@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+	<meta charset="UTF-8">
+	<title>Stare memy nwm</title>
+	<link rel="icon" href="{{ url_for('static', filename='favicon/favicon.ico') }}">
+	<style>
+		h2 {
+  			color: limegreen;                 
+  			font-weight: bold;
+  			text-shadow: 1px 0 5px #000000,       
+               			    1px 0 20px #000000,      
+               			    1px 0 15px #000000;  
+			display: inline-block;
+		}
+		body {
+			background-color: #3fb8d4;
+			font-family: Arial;
+			margin: 0;
+		}
+		header {
+			background: #8c8c8c;
+			padding: 15px;
+			display: flex;
+			flex-direction: row;
+			align-items: center;
+			justify-content: space-around;
+			margin-bottom: 5px;
+		}
+		select {
+			padding: 10px;
+			font-size: 16px;
+			border-radius: 7px;
+			border: 2px solid #000000;
+			cursor: pointer;
+		}
+		.sekcja {
+			margin-top: 20px;
+		}
+		#page {
+			display: flex;
+			flex-direction: row;
+			flex-wrap: wrap;
+			gap: 4px;
+			align-items: flex-start;
+			justify-content: center;
+		}
+		button {
+			padding: 0;
+			position: fixed;
+			bottom: 5px;
+			right: 5px;
+			width: 100px;
+			height: 100px;
+			font-size: 70px;
+			border-radius: 50%;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+		}
+		a {
+			display: inline-block;
+			color: black;
+			text-decoration: none;
+			transform: scale(1);
+			transition: all 0.1s ease;
+			font-size: 20px;
+			border: solid black 1px;
+			background-color: gray;
+		}
+		
+		a:hover {
+			color: lightblue;
+			transform: scale(1.2);
+		}
+		a:active {
+			transform: scale(0.9)
+		}
+	</style>
+</head>
+<body>
+	<header>
+		<a href="/opinie"><b>Opinie</b></a>
+		<input id="search" placeholder="Szukaj...">
+		<a href="/Add_meme"><b>Dodaj mema (tylko yt)</b></a>
+	</header>
+	<div id="page">
+		
+	</div>
+	</div>
+	<script>
+		const page = document.getElementById("page");
+		const search = document.getElementById("search");
+
+		let videos = [];
+
+		fetch("/static/data/videos.json")
+			.then(response => response.json())
+			.then(data => {
+				videos = data.videos;
+				showVideos(videos);
+			});
+
+		function showVideos(list) {
+			page.innerHTML = "";
+
+			for (let video of list) {
+				let name = Object.keys(video)[0];
+				let video_id = video[name];
+
+				let iframe = document.createElement("iframe");
+				iframe.src = `https://www.youtube.com/embed/${video_id}`;
+				iframe.width = "560";
+				iframe.height = "315";
+				iframe.allowFullscreen = true;
+
+				let container = document.createElement("div");
+				let title = document.createElement("h3");
+
+				title.textContent = name;
+
+				container.appendChild(title);
+				container.appendChild(iframe);
+				page.appendChild(container);
+			}
+		}
+
+		search.addEventListener("input", () => {
+			let phrase = search.value.toLowerCase();
+
+			let filtered = videos.filter(video => {
+				let name = Object.keys(video)[0];
+				return name.toLowerCase().includes(phrase);
+			});
+
+			showVideos(filtered);
+		});
+	</script>
+</body>
+</html>
